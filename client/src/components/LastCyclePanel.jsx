@@ -30,7 +30,7 @@ function fmtDuration(ms) {
 
 export default function LastCyclePanel() {
   const { data: cycle, isLoading } = useLatestCycle();
-  const { data: runtime } = useCycleRuntime();
+  const { data: runtime, dataUpdatedAt: runtimeUpdatedAt } = useCycleRuntime();
 
   const isRunning = runtime?.status === "running";
 
@@ -38,7 +38,7 @@ export default function LastCyclePanel() {
     ? {
         startTime: runtime.startedAt,
         endTime: null,
-        durationMs: runtime.startedAt ? Date.now() - new Date(runtime.startedAt).getTime() : null,
+        durationMs: runtime.startedAt ? runtimeUpdatedAt - new Date(runtime.startedAt).getTime() : null,
         stage: runtime.stage,
         progressPct: runtime.progressPct,
         symbolCount: runtime.symbolCount,

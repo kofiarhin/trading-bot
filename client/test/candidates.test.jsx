@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 
 vi.mock("../src/hooks/queries/useAnalytics.js", () => ({
   useCandidates: vi.fn(),
@@ -38,6 +38,8 @@ describe("candidate pipeline UI contract", () => {
 
   it("renders shortlisted/rankedOut/stage metadata in candidate list", () => {
     render(<CandidateList data={payload} />);
+    expect(screen.queryByText("MSFT")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Ranked Out/ }));
     expect(screen.getByText("AAPL")).toBeInTheDocument();
     expect(screen.getByText("MSFT")).toBeInTheDocument();
     expect(screen.getByText("NVDA")).toBeInTheDocument();

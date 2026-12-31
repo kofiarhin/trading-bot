@@ -2,7 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss()],
   server: {
     proxy: {
@@ -12,9 +12,12 @@ export default defineConfig({
       },
     },
   },
+  // Vitest runs on its own Vite 7, which needs this to compile JSX without a React import.
+  // Vite 8 (dev and build) handles JSX through the React plugin.
+  ...(mode === "test" ? { esbuild: { jsx: "automatic" } } : {}),
   test: {
     globals: true,
     environment: "jsdom",
     setupFiles: "./test/setup.js",
   },
-});
+}));

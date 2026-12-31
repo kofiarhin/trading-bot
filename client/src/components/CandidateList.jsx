@@ -8,11 +8,6 @@ const GRADE_COLORS = {
   C: "bg-red-100 text-red-600",
 };
 
-function fmt(n, decimals = 2) {
-  if (n == null) return "—";
-  return Number(n).toFixed(decimals);
-}
-
 function resolveStage(candidate) {
   if (candidate.rejectStage === "pre_filter" || candidate.stage === "pre_filter") return "pre_filter";
   if (candidate.rejectStage === "ranked_out" || candidate.rankedOut || candidate.reason === "ranked_out") return "ranked_out";

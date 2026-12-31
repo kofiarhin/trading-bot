@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 
@@ -64,21 +64,6 @@ vi.mock("../src/hooks/queries/useDashboard.js", () => ({
 
 import { useDecisions, useActivity } from "../src/hooks/queries/useDashboard.js";
 
-function wrapper(initialUrl = "/history") {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  // Lazy import to avoid circular reference — import HistoryPage inline
-  const { default: HistoryPage } = await vi.importActual("../src/pages/HistoryPage.jsx");
-  return ({ children }) => (
-    <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={[initialUrl]}>
-        <Routes>
-          <Route path="/history" element={<HistoryPage />} />
-        </Routes>
-      </MemoryRouter>
-    </QueryClientProvider>
-  );
-}
-
 async function renderHistoryPage(url = "/history") {
   const { default: HistoryPage } = await import("../src/pages/HistoryPage.jsx");
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -93,6 +78,9 @@ async function renderHistoryPage(url = "/history") {
     </QueryClientProvider>
   );
 }
+
+// Both sections have their own pager and filters, so scope queries to Decision History.
+const decisionSection = () => within(screen.getByRole("heading", { name: "Decision History" }).closest("section"));
 
 // ─── Tests ────────────────────────────────────────────────────────────────────
 
@@ -132,8 +120,9 @@ describe("HistoryPage — Decision History section", () => {
 
     expect(screen.getByText("AAPL")).toBeInTheDocument();
     expect(screen.getByText("BTCUSD")).toBeInTheDocument();
-    expect(screen.getByText("Approved")).toBeInTheDocument();
-    expect(screen.getByText("Rejected")).toBeInTheDocument();
+    const table = within(screen.getByRole("table"));
+    expect(table.getByText("Approved")).toBeInTheDocument();
+    expect(table.getByText("Rejected")).toBeInTheDocument();
   });
 
   it("shows total count in section header", async () => {
@@ -176,9 +165,9 @@ describe("HistoryPage — Decision History section", () => {
 
     await renderHistoryPage();
 
-    expect(screen.getByText(/1–3 of 50/)).toBeInTheDocument();
-    expect(screen.getByText("‹ Prev")).toBeDisabled();
-    expect(screen.getByText("Next ›")).not.toBeDisabled();
+    expect(decisionSection().getByText(/1–25 of 50/)).toBeInTheDocument();
+    expect(decisionSection().getByText("‹ Prev")).toBeDisabled();
+    expect(decisionSection().getByText("Next ›")).not.toBeDisabled();
   });
 
   it("Prev button is disabled on first page", async () => {
@@ -191,7 +180,7 @@ describe("HistoryPage — Decision History section", () => {
 
     await renderHistoryPage();
 
-    expect(screen.getByText("‹ Prev")).toBeDisabled();
+    expect(decisionSection().getByText("‹ Prev")).toBeDisabled();
   });
 
   it("Next button is disabled on last page", async () => {
